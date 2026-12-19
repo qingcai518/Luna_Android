@@ -49,18 +49,23 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import jp.co.studio.kaka.R
+import jp.co.studio.kaka.domain.model.DownloadState
 import jp.co.studio.kaka.domain.model.LyricLine
 import jp.co.studio.kaka.player.PlayerRepeatMode
 import jp.co.studio.kaka.player.PlayerUiState
+import jp.co.studio.kaka.ui.components.DownloadStateIcon
 
 @Composable
 fun FullPlayerScreen(viewModel: FullPlayerViewModel = hiltViewModel()) {
     val playerState by viewModel.playerState.collectAsStateWithLifecycle()
     val lyrics by viewModel.lyrics.collectAsStateWithLifecycle()
+    val downloadState by viewModel.downloadState.collectAsStateWithLifecycle()
 
     FullPlayerContent(
         playerState = playerState,
         lyrics = lyrics,
+        downloadState = downloadState,
+        onDownload = viewModel::downloadCurrent,
         onSeek = viewModel::seekTo,
         onPlayPause = viewModel::playPause,
         onPrevious = viewModel::skipPrevious,
@@ -73,13 +78,15 @@ fun FullPlayerScreen(viewModel: FullPlayerViewModel = hiltViewModel()) {
 
 /**
  * 无状态的全屏播放页内容：所有数据和回调都从参数进来，方便预览和截图。
- * 自上而下：「正在播放」+ 队列入口 → 唱片（高度自适应）→ 标题/歌手 → 歌词（占剩余高度）→ 进度条 → 五键控制区。
+ * 自上而下：下载 +「正在播放」+ 队列入口 → 唱片（高度自适应）→ 标题/歌手 → 歌词（占剩余高度）→ 进度条 → 五键控制区。
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun FullPlayerContent(
     playerState: PlayerUiState,
     lyrics: List<LyricLine>,
+    downloadState: DownloadState,
+    onDownload: () -> Unit,
     onSeek: (Long) -> Unit,
     onPlayPause: () -> Unit,
     onPrevious: () -> Unit,
@@ -102,13 +109,16 @@ internal fun FullPlayerContent(
                 .padding(horizontal = 24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            // 顶部：居中的「正在播放」，队列入口在右侧
+            // 顶部：下载当前歌曲在左侧，居中的「正在播放」，队列入口在右侧
             Box(modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp), contentAlignment = Alignment.Center) {
                 Text(
                     text = stringResource(R.string.player_now_playing),
                     style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+                if (music != null) {
+                    DownloadStateIcon(state = downloadState, onClick = onDownload, modifier = Modifier.align(Alignment.CenterStart))
+                }
                 IconButton(onClick = { showQueue = true }, modifier = Modifier.align(Alignment.CenterEnd)) {
                     Icon(Icons.AutoMirrored.Filled.QueueMusic, contentDescription = stringResource(R.string.player_queue))
                 }
