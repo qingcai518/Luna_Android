@@ -67,6 +67,7 @@ fun RecommendScreen(
             RecommendContent(
                 state = uiState,
                 currentMusicId = playerState.currentMusic?.id,
+                isPlaying = playerState.isPlaying,
                 onPlayAll = {
                     val musics = uiState.recommendations.map { it.music }
                     if (musics.isNotEmpty()) playerViewModel.playQueue(musics, 0)
@@ -90,6 +91,7 @@ fun RecommendScreen(
 internal fun RecommendContent(
     state: RecommendUiState,
     currentMusicId: Long?,
+    isPlaying: Boolean,
     onPlayAll: () -> Unit,
     onRefreshClick: () -> Unit,
     onPullRefresh: () -> Unit,
@@ -138,6 +140,7 @@ internal fun RecommendContent(
                         recommendation = recommendation,
                         downloadState = state.downloadStates[recommendation.music.id] ?: DownloadState.NotDownloaded,
                         isCurrent = currentMusicId == recommendation.music.id,
+                        isPlaying = isPlaying,
                         onClick = { onRowClick(recommendation) },
                         onDownloadClick = { onDownloadClick(recommendation) },
                         onDismiss = { onDismiss(recommendation) },
@@ -154,6 +157,7 @@ private fun RecommendationRow(
     recommendation: Recommendation,
     downloadState: DownloadState,
     isCurrent: Boolean,
+    isPlaying: Boolean,
     onClick: () -> Unit,
     onDownloadClick: () -> Unit,
     onDismiss: () -> Unit,
@@ -174,6 +178,7 @@ private fun RecommendationRow(
                 onDownloadClick = onDownloadClick,
                 reason = recommendation.reason,
                 isCurrent = isCurrent,
+                isPlaying = isPlaying,
             )
             // 分割线从文字左侧开始（16 边距 + 56 封面 + 12 间距）
             HorizontalDivider(

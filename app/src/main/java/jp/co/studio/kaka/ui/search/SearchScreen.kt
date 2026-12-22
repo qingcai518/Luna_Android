@@ -74,6 +74,7 @@ fun SearchScreen(
                                 downloadState = uiState.downloadStates[music.id] ?: DownloadState.NotDownloaded,
                                 onDownloadClick = { viewModel.downloadMusic(music) },
                                 isCurrent = playerState.currentMusic?.id == music.id,
+                                isPlaying = playerState.isPlaying,
                             )
                         }
                     }

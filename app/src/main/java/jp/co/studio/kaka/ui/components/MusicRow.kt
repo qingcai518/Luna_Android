@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AutoAwesome
-import androidx.compose.material.icons.filled.GraphicEq
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -32,13 +31,14 @@ import coil3.compose.AsyncImage
 import jp.co.studio.kaka.domain.model.DownloadState
 import jp.co.studio.kaka.domain.model.Music
 
-/** 歌曲封面：圆角方图；[isCurrent] 时盖一层半透明黑 + 声波，一眼能看出是哪首在播。 */
+/** 歌曲封面：圆角方图；[isCurrent] 时盖一层半透明黑 + 声波，[isPlaying] 时声波跳动、暂停时停住。 */
 @Composable
 fun SongCover(
     model: Any?,
     contentDescription: String?,
     modifier: Modifier = Modifier,
     isCurrent: Boolean = false,
+    isPlaying: Boolean = false,
     size: Dp = 56.dp,
 ) {
     Box(
@@ -55,7 +55,7 @@ fun SongCover(
         )
         if (isCurrent) {
             Box(modifier = Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.45f)), contentAlignment = Alignment.Center) {
-                Icon(Icons.Filled.GraphicEq, contentDescription = null, tint = Color.White, modifier = Modifier.size(24.dp))
+                PlayingIndicator(isPlaying = isPlaying)
             }
         }
     }
@@ -63,7 +63,7 @@ fun SongCover(
 
 /**
  * 歌曲行，歌单 / 搜索 / 推荐共用。只传 [music] 和 [onClick] 时是最简形式；
- * [reason]（AI 推荐理由）、[detail]（时长·大小等）、[isCurrent]（正在播放）、[trailing]（行尾自定义内容）都是可选的。
+ * [reason]（AI 推荐理由）、[detail]（时长·大小等）、[isCurrent]（当前歌曲）、[isPlaying]（是否正在出声，只对当前歌曲有意义）、[trailing]（行尾自定义内容）都是可选的。
  * 行尾的下载图标只在传了 [onDownloadClick] 时显示；传了 [trailing] 则以 [trailing] 为准。
  */
 @Composable
@@ -76,6 +76,7 @@ fun MusicRow(
     reason: String? = null,
     detail: String? = null,
     isCurrent: Boolean = false,
+    isPlaying: Boolean = false,
     coverModel: Any? = music.coverUrl,
     trailing: (@Composable () -> Unit)? = null,
 ) {
@@ -86,7 +87,7 @@ fun MusicRow(
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        SongCover(model = coverModel, contentDescription = music.title, isCurrent = isCurrent)
+        SongCover(model = coverModel, contentDescription = music.title, isCurrent = isCurrent, isPlaying = isPlaying)
         Column(
             modifier = Modifier
                 .weight(1f)

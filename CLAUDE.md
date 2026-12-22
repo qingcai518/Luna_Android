@@ -48,7 +48,7 @@ ViewModel 里**不要**持有 `Context` 或直接拼本地化字符串。错误/
 - `MainActivity` 里用 `SystemBarStyle.auto(...) { theme.isDark }` 让状态栏 / 导航栏图标的深浅跟着**主题**走，不要用默认的 `enableEdgeToEdge()`：手动选了和系统相反的明暗时，默认写法会让时钟和电量图标和背景同色。
 - `LunaTheme(dynamicColor = false)` 默认**关闭**动态取色：开着的话 Android 12+ 会用壁纸色覆盖品牌色。想恢复 Material You 传 `true`（只按主题的明暗选深 / 浅）。
 - 强调色用 `MaterialTheme.colorScheme.primary`；判断深浅用扩展属性 `ColorScheme.isDark`，不要再读 `isSystemInDarkTheme()`。不随主题变的颜色只有 `Color.kt` 里的 `HeroInk`、`LunaRed`。
-- 共用组件在 `ui/components/`：`PageHeader`（页面头部：标签 / 大标题 / 副标题 / 主次按钮，推荐页和已下载页在用；首页用自己的问候语，我的页用头像卡）、`Skeleton`（`shimmer()`、`SongRowSkeleton`）、`Avatar`（`AvatarCircle`，无头像时按名字取色相 + 首字）、`MusicRow`（歌曲行，支持 `reason` / `detail` / `isCurrent` / `trailing`）。歌曲行都走 `MusicRow`，不要各页自己画。
+- 共用组件在 `ui/components/`：`PageHeader`（页面头部：标签 / 大标题 / 副标题 / 主次按钮，推荐页和已下载页在用；首页用自己的问候语，我的页用头像卡）、`Skeleton`（`shimmer()`、`SongRowSkeleton`）、`Avatar`（`AvatarCircle`，无头像时按名字取色相 + 首字）、`MusicRow`（歌曲行，支持 `reason` / `detail` / `isCurrent` / `isPlaying` / `trailing`）、`PlayingIndicator`（当前歌曲封面上的声波条：播放时跳动、暂停时停住，系统关掉动画时静止；参数与 iOS、小程序一致）。歌曲行都走 `MusicRow`，不要各页自己画。
 
 ## 网络与认证
 

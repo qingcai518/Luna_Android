@@ -60,6 +60,7 @@ fun DownloadedScreen(
         DownloadedContent(
             state = uiState,
             currentMusicId = playerState.currentMusic?.id,
+            isPlaying = playerState.isPlaying,
             onPlayAll = { viewModel.play(uiState.musics, 0) },
             // 随机播放只打乱这一次的播放队列，不去改全局的随机开关
             onShuffle = { viewModel.play(uiState.musics.shuffled(), 0) },
@@ -92,6 +93,7 @@ fun DownloadedScreen(
 internal fun DownloadedContent(
     state: DownloadedUiState,
     currentMusicId: Long?,
+    isPlaying: Boolean,
     onPlayAll: () -> Unit,
     onShuffle: () -> Unit,
     onRowClick: (DownloadedMusic) -> Unit,
@@ -127,6 +129,7 @@ internal fun DownloadedContent(
                         onClick = { onRowClick(music) },
                         detail = detailText(context, music, sizes[music.id]),
                         isCurrent = currentMusicId == music.id,
+                        isPlaying = isPlaying,
                         // 删除收进右侧的「⋯」菜单，不再靠长按（不可发现），也不摆一个醒目的删除图标
                         trailing = { RowMenu(onDelete = { onDeleteRequest(music) }) },
                     )
