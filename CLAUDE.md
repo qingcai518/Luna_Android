@@ -15,7 +15,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - `applicationId` = `jp.co.studio.kaka`（和后端 Java 包名一致），`minSdk 24`，`targetSdk 36`。版本统一在 `gradle/libs.versions.toml`。
 - 后端地址是 `app/build.gradle.kts` 里的 `API_BASE_URL`（`BuildConfig`），和其他客户端同一个 `/luna/api`。
 - 首次构建需要联网拉依赖，离线环境下 Gradle 会失败。
-- 模拟器 `Pixel_6_Pro_API_31` 需要约 7.4 GB 空闲磁盘才能启动（数据分区大小启动时会被设备档案重写，改 `config.ini` 和 `-partition-size` 都没用），空间不够时直接报 `Not enough space to create userdata partition`。
+- 模拟器 `Pixel_6_Pro_API_31` 目前启动不了：`~/Library/Android/sdk/system-images` 里没有可用的系统镜像（2026-12-22 核对），要先在 SDK Manager 重新下载。它需要约 7.4 GB 空闲磁盘才能启动（数据分区大小启动时会被设备档案重写，改 `config.ini` 和 `-partition-size` 都没用），空间不够时直接报 `Not enough space to create userdata partition`。
 
 ## 分层与依赖方向
 
@@ -68,9 +68,22 @@ ViewModel 里**不要**持有 `Context` 或直接拼本地化字符串。错误/
 
 `download/DownloadWorker`（WorkManager）下载音频 / 封面 / 歌词到应用私有目录：**音频必须成功**（失败则整个任务失败），封面和歌词是尽力而为，失败不影响整体（和 iOS 的「音频 → 封面 → 歌词」链一致；歌词要单独请求 `GET /lyrics`，因为签名的 `lyricUrl` 在音频开始下载时还不知道）。元数据写 Room（`LunaDatabase`，表 `DownloadedMusicEntity`）；`DownloadStateHolder` 汇总每首歌的 `DownloadState` 供 UI 显示。已下载页的文件大小是直接读本地文件长度算出来的，不入库。
 
+## 主屏幕小组件
+
+「正在播放 + 最近播放」，内容和文案对标 iOS 的 `LunaWidget`，代码在 `widget/`。用 RemoteViews 而不是 Glance：内容是静态的，不用加依赖，状态变化时直接推送，进程被杀后系统仍保留最后一次的画面。
+
+- 选择器里有小号（2×2）、中号（4×2）两个入口（`NowPlayingSmallWidget` / `NowPlayingMediumWidget`），只是默认大小不同，画法一样、都能拖动改大小。`WidgetLayout` 按尺寸决定放几行最近播放。
+- **数据流**：`MediaControllerRepositoryImpl` 启动时调 `RecentPlayRecorder.attach(uiState)` → 歌曲加载成功后写 `RecentPlayRepository`（DataStore 的 `recent_tracks`，最多 4 首）并让 `WidgetCoverStore` 存一张 240px 封面 → `NowPlayingWidgetUpdater` 监听记录 / 播放状态 / 主题 / 登录状态，有变化就重画。`RecentPlayRecorder` 不能反过来依赖 `MediaControllerRepository`，否则系统每次为小组件唤醒进程都会把播放服务拉起来。
+- **「是否正在播放」只放内存，不要落盘**：进程被杀时来不及写「已停止」，落盘会一直显示「正在播放」。进程重启后自然是 false；`updatePeriodMillis`（1 小时）是强杀后的兜底。
+- 记录跟着账号走：`UserPreferencesDataStore.clearUser()`（主动登出和强制登出都会走）一起清掉，封面文件随后由 `retainOnly` 删除；没有登录用户时 `addRecentTrack` 不写。记录里不要放 token、带签名的音频 / 封面地址。
+- 颜色取自 `paletteOf()`。Android 12+ 用 `setColorInt(浅, 深)` 把两套颜色都交给系统；更早的版本只能取重画那一刻的系统深浅，App 进程不在时切换系统深浅色，要等下次更新才变。
+- 布局 XML 里的默认文字和颜色是选择器的预览（`previewLayout`），运行时全部由 `NowPlayingWidgetRenderer` 覆盖；Android 12 之前的预览用 `drawable-nodpi/widget_preview_*.webp`，改布局后要重新截图。
+- **RemoteViews 只支持少数几种 View**，`Space`、`View` 都不行，编译不报错、桌面上才显示加载失败；`WidgetLayoutFilesTest` 守着这条。图标着色必须用 `android:tint`（`app:tint` 在小组件里不生效），所以布局里忽略了 lint 的 `UseAppTint`。
+- 点击走 `MainActivity.openPlayerIntent()` → `LunaRoot` → `MainScaffold`：有当前歌曲就打开播放页，没有（例如进程被杀后重启）就回首页；未登录停在登录页。
+
 ## 测试
 
-单元测试在 `app/src/test/`：ViewModel（`StandardTestDispatcher` + fake Repository）、mapper、`LrcParser`、`AutoSkipHandler`、网络层（MockWebServer）。没有 UI 测试，`androidTest/` 只有模板文件。
+单元测试在 `app/src/test/`：ViewModel（`StandardTestDispatcher` + fake Repository）、mapper、`LrcParser`、`AutoSkipHandler`、最近播放记录与小组件状态、网络层（MockWebServer）。没有 UI 测试，`androidTest/` 只有模板文件。
 
 - 改了 ViewModel 的构造函数或 `UiState` 字段后先跑 `:app:testDebugUnitTest`。
 - 断言错误信息时比较 `UiText`，不是 `String`：`assertEquals(UiText.Dynamic("…"), state.errorMessage)`。
@@ -78,4 +91,5 @@ ViewModel 里**不要**持有 `Context` 或直接拼本地化字符串。错误/
 ## 已知限制
 
 - 界面没有自动化 UI 测试。做过一次模拟器截图检查：用临时的 debug Activity 直接渲染各 `xxxContent`（喂假数据，深/浅色主题），检查完已删除。这类 harness 没有 `NavigationSuiteScaffold`，所以看不到底部导航栏和状态栏边距的真实效果——各页真实入口的 `XxxScreen` 已经自己加了 `statusBarsPadding()`。
+- 小组件没有在模拟器或真机上添加过：只用临时的 Robolectric 测试（已删除）渲染过各尺寸 / 深浅色 / 8 套主题 / 空状态（Android 14，部分在 Android 9），并走过「播放 → 暂停 → 切歌 → 换主题 → 登出」的更新流程；点击只验证到发出正确的 intent，App 内跳转没有实际点过。
 - 还没有做的：微信登录、按自然语言描述推荐（后端有 `POST /recommendations/prompt`）。

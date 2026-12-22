@@ -101,4 +101,19 @@
     <string name="profile_logout_confirm_message">ログアウトすると、アカウント機能の利用には再度ログインが必要です。</string>
 
     <string name="player_now_playing">再生中</string>
+
+    <string name="widget_name">再生中</string>
+    <string name="widget_description">再生中の曲と最近再生した曲を表示します。</string>
+    <string name="widget_last_played">前回の再生</string>
+    <string name="widget_recent">最近再生した曲</string>
+    <string name="widget_recent_empty">再生した曲がここに表示されます。</string>
+    <string name="widget_empty_title">再生履歴がありません</string>
+    <string name="widget_empty_message">Luna を開いて曲を再生しましょう。</string>
+    <string name="widget_login_title">ログインしてください</string>
+    <string name="widget_login_message">Luna を開いてログインしてください。</string>
+    <string name="widget_sample_title_1">月明かりの歌</string>
+    <string name="widget_sample_title_2">夏の夜風</string>
+    <string name="widget_sample_title_3">遠い海</string>
+    <string name="widget_sample_title_4">雨上がりの朝</string>
+    <string name="widget_sample_artist">アーティスト</string>
 </resources>

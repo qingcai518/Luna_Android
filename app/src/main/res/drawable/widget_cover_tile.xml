@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 封面占位的底：圆角比例和 NowPlayingWidgetRenderer 里封面的圆角一致（10/56） -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="200dp"
+    android:height="200dp"
+    android:viewportWidth="56"
+    android:viewportHeight="56">
+    <path
+        android:fillColor="@android:color/white"
+        android:pathData="M10,0H46A10,10 0,0 1,56 10V46A10,10 0,0 1,46 56H10A10,10 0,0 1,0 46V10A10,10 0,0 1,10 0Z" />
+</vector>

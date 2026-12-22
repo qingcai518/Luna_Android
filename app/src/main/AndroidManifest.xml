@@ -40,6 +40,30 @@
             </intent-filter>
         </service>
 
+        <receiver
+            android:name=".widget.NowPlayingSmallWidget"
+            android:exported="false"
+            android:label="@string/widget_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_now_playing_small" />
+        </receiver>
+
+        <receiver
+            android:name=".widget.NowPlayingMediumWidget"
+            android:exported="false"
+            android:label="@string/widget_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_now_playing_medium" />
+        </receiver>
+
         <!--
         WorkManager's default initializer would construct its own Configuration, which would
         conflict with LunaApplication.workManagerConfiguration (needed to supply HiltWorkerFactory

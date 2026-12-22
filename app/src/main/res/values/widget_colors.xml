@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 只用于添加小组件时的预览和首次加载（默认主题「夜空」，数值同 Palette.kt）；实际颜色由 NowPlayingWidgetRenderer 设置。 -->
+<resources>
+    <color name="widget_preview_background">#FF0F0C2A</color>
+    <color name="widget_preview_surface">#FF18153A</color>
+    <color name="widget_preview_accent">#FFFFD040</color>
+    <color name="widget_preview_text">#FFF3F1FF</color>
+    <color name="widget_preview_text_secondary">#A8F3F1FF</color>
+</resources>

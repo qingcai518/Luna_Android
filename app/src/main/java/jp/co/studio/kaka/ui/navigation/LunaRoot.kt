@@ -13,6 +13,8 @@ import jp.co.studio.kaka.ui.player.PlayerViewModel
 fun LunaRoot(
     viewModel: RootViewModel = hiltViewModel(),
     playerViewModel: PlayerViewModel = hiltViewModel(),
+    openPlayerRequested: Boolean = false,
+    onOpenPlayerHandled: () -> Unit = {},
 ) {
     val isLoggedIn by viewModel.isLoggedIn.collectAsStateWithLifecycle()
 
@@ -23,7 +25,11 @@ fun LunaRoot(
     }
 
     if (isLoggedIn) {
-        MainScaffold(playerViewModel = playerViewModel)
+        MainScaffold(
+            playerViewModel = playerViewModel,
+            openPlayerRequested = openPlayerRequested,
+            onOpenPlayerHandled = onOpenPlayerHandled,
+        )
     } else {
         AuthNavHost()
     }

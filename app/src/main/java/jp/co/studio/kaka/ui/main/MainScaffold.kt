@@ -60,7 +60,11 @@ enum class MainTab(@StringRes val labelRes: Int, val icon: ImageVector, val rout
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MainScaffold(playerViewModel: PlayerViewModel = hiltViewModel()) {
+fun MainScaffold(
+    playerViewModel: PlayerViewModel = hiltViewModel(),
+    openPlayerRequested: Boolean = false,
+    onOpenPlayerHandled: () -> Unit = {},
+) {
     val navController = rememberNavController()
     var showFullPlayer by rememberSaveable { mutableStateOf(false) }
     val playerState by playerViewModel.uiState.collectAsStateWithLifecycle()
@@ -102,6 +106,19 @@ fun MainScaffold(playerViewModel: PlayerViewModel = hiltViewModel()) {
                 )
             }
         }
+    }
+
+    // 从小组件点进来：有歌就打开播放页，没有（例如进程被杀后重新启动）就回首页。
+    // 放在 NavigationSuiteScaffold 后面，保证执行时导航图已经设置好。
+    LaunchedEffect(openPlayerRequested) {
+        if (!openPlayerRequested) return@LaunchedEffect
+        if (playerViewModel.uiState.value.currentMusic != null) {
+            showFullPlayer = true
+        } else {
+            showFullPlayer = false
+            navController.popBackStack(MainRoutes.HOME, inclusive = false)
+        }
+        onOpenPlayerHandled()
     }
 
     if (showFullPlayer) {

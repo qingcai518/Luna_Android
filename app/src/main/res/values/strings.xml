@@ -101,4 +101,19 @@
     <string name="profile_logout_confirm_message">退出后需要重新登录才能使用账号功能。</string>
 
     <string name="player_now_playing">正在播放</string>
+
+    <string name="widget_name">正在播放</string>
+    <string name="widget_description">显示正在播放和最近播放的歌曲。</string>
+    <string name="widget_last_played">上次播放</string>
+    <string name="widget_recent">最近播放</string>
+    <string name="widget_recent_empty">再听几首，就会显示在这里。</string>
+    <string name="widget_empty_title">还没有播放记录</string>
+    <string name="widget_empty_message">打开 Luna 听一首歌吧。</string>
+    <string name="widget_login_title">请先登录</string>
+    <string name="widget_login_message">打开 Luna 登录后开始听歌。</string>
+    <string name="widget_sample_title_1">月光下的歌</string>
+    <string name="widget_sample_title_2">夏夜晚风</string>
+    <string name="widget_sample_title_3">远方的海</string>
+    <string name="widget_sample_title_4">雨后清晨</string>
+    <string name="widget_sample_artist">歌手</string>
 </resources>

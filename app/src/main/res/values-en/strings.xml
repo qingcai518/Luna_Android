@@ -101,4 +101,19 @@
     <string name="profile_logout_confirm_message">You will need to log in again to use account features.</string>
 
     <string name="player_now_playing">Now Playing</string>
+
+    <string name="widget_name">Now Playing</string>
+    <string name="widget_description">Shows the current song and what you played recently.</string>
+    <string name="widget_last_played">Last Played</string>
+    <string name="widget_recent">Recently Played</string>
+    <string name="widget_recent_empty">Songs you play next will show up here.</string>
+    <string name="widget_empty_title">Nothing played yet</string>
+    <string name="widget_empty_message">Open Luna and play a song.</string>
+    <string name="widget_login_title">Not logged in</string>
+    <string name="widget_login_message">Open Luna and log in to listen.</string>
+    <string name="widget_sample_title_1">Moonlight Song</string>
+    <string name="widget_sample_title_2">Summer Breeze</string>
+    <string name="widget_sample_title_3">Distant Sea</string>
+    <string name="widget_sample_title_4">After the Rain</string>
+    <string name="widget_sample_artist">Artist</string>
 </resources>

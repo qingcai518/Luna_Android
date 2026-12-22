@@ -30,6 +30,7 @@ class MediaControllerRepositoryImpl @Inject constructor(
     private val queueBuilder: QueueBuilder,
     private val autoSkipHandler: AutoSkipHandler,
     private val playbackEventTracker: PlaybackEventTracker,
+    recentPlayRecorder: RecentPlayRecorder,
 ) : MediaControllerRepository {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private var controller: MediaController? = null
@@ -39,6 +40,7 @@ class MediaControllerRepositoryImpl @Inject constructor(
     override val uiState: StateFlow<PlayerUiState> = _uiState.asStateFlow()
 
     init {
+        recentPlayRecorder.attach(uiState)
         val sessionToken = SessionToken(context, ComponentName(context, PlaybackService::class.java))
         val controllerFuture = MediaController.Builder(context, sessionToken).buildAsync()
         controllerFuture.addListener(

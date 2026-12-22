@@ -1,5 +1,7 @@
 package jp.co.studio.kaka
 
+import android.content.Context
+import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -9,6 +11,8 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dagger.hilt.android.AndroidEntryPoint
@@ -19,8 +23,14 @@ import jp.co.studio.kaka.ui.theme.LunaTheme
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
+    /** 从小组件点进来、还没处理的「打开播放页」请求。 */
+    private var openPlayerRequested by mutableStateOf(false)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // 旋转重建、从「最近任务」恢复时系统会带着旧 intent 再来一次，不能当成又点了一次小组件
+        val fromHistory = intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0
+        if (savedInstanceState == null && !fromHistory) handleIntent(intent)
         enableEdgeToEdge()
         setContent {
             val settingsViewModel: SettingsViewModel = hiltViewModel()
@@ -42,8 +52,30 @@ class MainActivity : ComponentActivity() {
             }
 
             LunaTheme(theme = theme) {
-                LunaRoot()
+                LunaRoot(
+                    openPlayerRequested = openPlayerRequested,
+                    onOpenPlayerHandled = { openPlayerRequested = false },
+                )
             }
         }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        handleIntent(intent)
+    }
+
+    private fun handleIntent(intent: Intent) {
+        if (intent.action == ACTION_OPEN_PLAYER) openPlayerRequested = true
+    }
+
+    companion object {
+        private const val ACTION_OPEN_PLAYER = "jp.co.studio.kaka.action.OPEN_PLAYER"
+
+        /** 小组件的点击：App 已经开着就回到原来的界面，不新建一份。 */
+        fun openPlayerIntent(context: Context): Intent = Intent(context, MainActivity::class.java)
+            .setAction(ACTION_OPEN_PLAYER)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
     }
 }
