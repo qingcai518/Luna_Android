@@ -64,6 +64,10 @@ ViewModel 里**不要**持有 `Context` 或直接拼本地化字符串。错误/
 - 全屏播放页 `ui/player/FullPlayerScreen.kt`：唱片尺寸由 `BoxWithConstraints` 按可用高度取 140–300dp；歌词区 `weight(1f)` 吃剩余高度，`LyricsView` 按离当前行的距离做透明度衰减。迷你播放条 `MiniPlayerBar` 的进度由 `MainScaffold` 用 `positionMs / durationMs` 传入。
 - `AutoSkipHandler`：ExoPlayer 默认不会跳过播放失败的曲目，它记录本次会话里失败过的队列下标，挑下一个没试过的（会绕回队首）；每首都失败过一次后返回 `null`，调用方据此停止，避免死循环。
 
+## 登录页
+
+外观和 iOS、小程序是同一套设计：上半部分是深色品牌区（颜色取 `LocalHeroColors`，浅色主题下也是深色），下半部分是表单面板。键盘弹出或横屏时品牌区变矮，先隐藏标志，再隐藏文字。状态栏图标在登录页固定用浅色，离开时恢复成跟随主题。注册页还是旧样式。
+
 ## 歌单与收藏
 
 交互对标 iOS，数据都在服务器上，本地不缓存。

@@ -14,6 +14,9 @@
     <string name="nav_recommend">Recommend</string>
     <string name="nav_profile">Profile</string>
 
+    <string name="login_tagline">Log in to pick up where you left off</string>
+    <string name="login_show_password">Show password</string>
+    <string name="login_hide_password">Hide password</string>
     <string name="login_username">Username</string>
     <string name="login_password">Password</string>
     <string name="login_button">Log In</string>
