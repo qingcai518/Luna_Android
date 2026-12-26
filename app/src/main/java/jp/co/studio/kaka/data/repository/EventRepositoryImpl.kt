@@ -25,6 +25,10 @@ class EventRepositoryImpl @Inject constructor(
         report(UserEventDto(eventType = EventTypeDto.DOWNLOAD, musicId = musicId, source = source))
     }
 
+    override suspend fun trackLike(musicId: Long, source: String) {
+        report(UserEventDto(eventType = EventTypeDto.LIKE, musicId = musicId, source = source))
+    }
+
     override suspend fun trackPlay(musicId: Long, playDurationSeconds: Int, totalDurationSeconds: Int?, source: String) {
         report(
             UserEventDto(

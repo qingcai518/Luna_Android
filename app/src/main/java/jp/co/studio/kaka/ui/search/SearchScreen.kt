@@ -30,6 +30,8 @@ import jp.co.studio.kaka.ui.components.EmptyState
 import jp.co.studio.kaka.ui.components.ErrorState
 import jp.co.studio.kaka.ui.components.MusicRow
 import jp.co.studio.kaka.ui.player.PlayerViewModel
+import jp.co.studio.kaka.ui.playlist.LocalMusicActions
+import jp.co.studio.kaka.ui.playlist.MusicTarget
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -41,6 +43,7 @@ fun SearchScreen(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val playerState by playerViewModel.uiState.collectAsStateWithLifecycle()
+    val musicActions = LocalMusicActions.current
 
     Column(modifier = Modifier.fillMaxSize()) {
         TopAppBar(title = { Text(stringResource(R.string.nav_search)) })
@@ -71,6 +74,7 @@ fun SearchScreen(
                             MusicRow(
                                 music = music,
                                 onClick = { playerViewModel.playQueue(musics, musics.indexOf(music)) },
+                                onLongClick = { musicActions.showMenu(MusicTarget(music.id, music.title, source = "search")) },
                                 downloadState = uiState.downloadStates[music.id] ?: DownloadState.NotDownloaded,
                                 onDownloadClick = { viewModel.downloadMusic(music) },
                                 isCurrent = playerState.currentMusic?.id == music.id,

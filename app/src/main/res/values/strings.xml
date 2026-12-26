@@ -116,4 +116,23 @@
     <string name="widget_sample_title_3">远方的海</string>
     <string name="widget_sample_title_4">雨后清晨</string>
     <string name="widget_sample_artist">歌手</string>
+
+    <string name="common_done">完成</string>
+    <string name="playlist_title">我的歌单</string>
+    <string name="playlist_tag">歌单</string>
+    <string name="playlist_favorites">我喜欢</string>
+    <string name="playlist_create">新建歌单</string>
+    <string name="playlist_rename">重命名</string>
+    <string name="playlist_delete">删除歌单</string>
+    <string name="playlist_delete_message">确定要删除「%1$s」吗？里面的歌曲不会被删除。</string>
+    <string name="playlist_name_placeholder">歌单名称</string>
+    <string name="playlist_favorite">加入我喜欢</string>
+    <string name="playlist_unfavorite">取消喜欢</string>
+    <string name="playlist_add_to">加入歌单</string>
+    <string name="playlist_remove_music">移出歌单</string>
+    <string name="playlist_added">已加入「%1$s」</string>
+    <string name="playlist_already_added">已经在「%1$s」里了</string>
+    <string name="playlist_empty_message">长按歌曲，或在播放页，就能加歌进来。</string>
+    <string name="playlist_song_count">%1$d 首</string>
+    <string name="home_playlists_subtitle">我喜欢和自建歌单</string>
 </resources>

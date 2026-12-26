@@ -3,6 +3,9 @@ package jp.co.studio.kaka.ui.musiclist
 import androidx.lifecycle.SavedStateHandle
 import java.io.IOException
 import jp.co.studio.kaka.R
+import jp.co.studio.kaka.domain.FakeFavoriteRepository
+import jp.co.studio.kaka.domain.FakePlaylistRepository
+import jp.co.studio.kaka.domain.FavoriteManager
 import jp.co.studio.kaka.domain.model.DownloadState
 import jp.co.studio.kaka.domain.model.DownloadedMusic
 import jp.co.studio.kaka.domain.model.Music
@@ -16,7 +19,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
@@ -91,6 +96,7 @@ class MusicListViewModelTest {
     }
 
     private class FakeEventRepository : EventRepository {
+        override suspend fun trackLike(musicId: Long, source: String) {}
         val trackedDownloads = mutableListOf<Pair<Long, String>>()
 
         override suspend fun trackSkip(musicId: Long, source: String) {}
@@ -115,7 +121,19 @@ class MusicListViewModelTest {
         musicRepository: MusicRepository,
         downloadRepository: DownloadRepository = FakeDownloadRepository(),
         eventRepository: EventRepository = FakeEventRepository(),
-    ) = MusicListViewModel(savedStateHandle, musicRepository, DownloadStateHolder(downloadRepository), eventRepository)
+    ) = MusicListViewModel(
+        savedStateHandle,
+        musicRepository,
+        playlistRepository,
+        favoriteRepository,
+        FavoriteManager(favoriteRepository, MutableStateFlow(true), dispatcher).also { favoriteManager = it },
+        DownloadStateHolder(downloadRepository),
+        eventRepository,
+    )
+
+    private val playlistRepository = FakePlaylistRepository()
+    private val favoriteRepository = FakeFavoriteRepository()
+    private lateinit var favoriteManager: FavoriteManager
 
     @Test
     fun `artist idType fetches by artist id and decodes the title from the URL-encoded name`() = runTest(dispatcher) {
@@ -239,5 +257,75 @@ class MusicListViewModelTest {
         advanceUntilIdle()
 
         assertEquals(DownloadState.Downloading(10), viewModel.uiState.value.downloadStates[5L])
+    }
+
+    @Test
+    fun `playlist reloads quietly when a song is added elsewhere`() = runTest(dispatcher) {
+        playlistRepository.musics[5L] = mutableListOf(musicFixture(1L))
+        val viewModel = buildViewModel(savedStateHandle("playlist", 5L, "100%25+%2B"), FakeMusicRepository())
+        advanceUntilIdle()
+        assertEquals("100% +", viewModel.uiState.value.title)
+        assertEquals(MusicListKind.PLAYLIST, viewModel.uiState.value.kind)
+
+        playlistRepository.addMusic(5L, 2L)
+        advanceUntilIdle()
+        assertEquals(listOf(1L, 2L), viewModel.uiState.value.musics.map { it.id })
+
+        // 后台更新失败时保留现有内容
+        playlistRepository.failure = ApiResult.NetworkError(IOException())
+        playlistRepository.emitChange()
+        advanceUntilIdle()
+        assertNull(viewModel.uiState.value.errorMessage)
+        assertEquals(2, viewModel.uiState.value.musics.size)
+    }
+
+    @Test
+    fun `playlist can remove songs, be renamed and deleted`() = runTest(dispatcher) {
+        playlistRepository.musics[5L] = mutableListOf(musicFixture(1L), musicFixture(2L))
+        val viewModel = buildViewModel(savedStateHandle("playlist", 5L, "a"), FakeMusicRepository())
+        val events = mutableListOf<MusicListViewModel.Event>()
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.events.collect { events += it } }
+        advanceUntilIdle()
+
+        viewModel.removeMusic(musicFixture(1L))
+        viewModel.rename("b")
+        advanceUntilIdle()
+        assertEquals(listOf(2L), viewModel.uiState.value.musics.map { it.id })
+        assertEquals("b", viewModel.uiState.value.title)
+
+        playlistRepository.failure = ApiResult.Error("400009", "歌单不存在")
+        viewModel.delete()
+        advanceUntilIdle()
+        assertEquals(listOf<Any>(MusicListViewModel.Event.Failed(UiText.Dynamic("歌单不存在"))), events)
+
+        playlistRepository.failure = null
+        val loads = playlistRepository.getMusicsCount
+        viewModel.delete()
+        advanceUntilIdle()
+        assertEquals(MusicListViewModel.Event.Deleted, events.last())
+        assertEquals("deleted playlist must not be fetched again", loads, playlistRepository.getMusicsCount)
+    }
+
+    @Test
+    fun `favorites list follows the heart`() = runTest(dispatcher) {
+        favoriteRepository.ids += listOf(1L, 2L)
+        val viewModel = buildViewModel(savedStateHandle("favorites", 0L, "x"), FakeMusicRepository())
+        advanceUntilIdle()
+        assertEquals(listOf(1L, 2L), viewModel.uiState.value.musics.map { it.id })
+
+        favoriteManager.setFavorite(1L, false)
+        advanceUntilIdle()
+        assertEquals(listOf(2L), viewModel.uiState.value.musics.map { it.id })
+
+        favoriteManager.setFavorite(3L, true)
+        advanceUntilIdle()
+        assertEquals(listOf(2L, 3L), viewModel.uiState.value.musics.map { it.id })
+
+        // 取消失败：歌要回到列表里
+        favoriteRepository.failure = ApiResult.Error("1", "x")
+        favoriteManager.setFavorite(3L, false)
+        advanceUntilIdle()
+        assertEquals(setOf(2L, 3L), favoriteManager.state.value.ids)
+        assertEquals(listOf(2L, 3L), viewModel.uiState.value.musics.map { it.id })
     }
 }

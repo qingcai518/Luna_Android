@@ -31,8 +31,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ViewModel 里**不要**持有 `Context` 或直接拼本地化字符串。错误/提示统一用 `util/UiText`：
 
 - `UiText.Dynamic(value)`：后端返回的 message（已经是服务端文案，不翻译）。
-- `UiText.Resource(@StringRes id)`：本地文案，比如网络错误 `R.string.error_network`。
-- 在 Compose 里调 `.asString()` 才解析成字符串，所以会跟着当前语言走。
+- `UiText.Resource(@StringRes id, args)`：本地文案，比如网络错误 `R.string.error_network`；`args` 填占位符。失败的 `ApiResult` 用 `toUiText()` 转。
+- 在 Compose 里调 `.asString()` 才解析成字符串，所以会跟着当前语言走；Toast 用 `.resolve(context)`。
 - 一次性提示用 `SharedFlow<UiText>`（如 `RecommendViewModel.events`，界面里 Toast）。**测试里要用 `UnconfinedTestDispatcher(testScheduler)` 起收集协程**，否则 `SharedFlow` 在没有订阅者时会丢弃发射。
 - 新增文案要同时加到 `values/`（中文，默认）、`values-en/`、`values-ja/` 三份 `strings.xml`。语言切换在设置页，走 `AppCompatDelegate.setApplicationLocales`，可选语言登记在 `res/xml/locales_config.xml`。
 
@@ -64,6 +64,16 @@ ViewModel 里**不要**持有 `Context` 或直接拼本地化字符串。错误/
 - 全屏播放页 `ui/player/FullPlayerScreen.kt`：唱片尺寸由 `BoxWithConstraints` 按可用高度取 140–300dp；歌词区 `weight(1f)` 吃剩余高度，`LyricsView` 按离当前行的距离做透明度衰减。迷你播放条 `MiniPlayerBar` 的进度由 `MainScaffold` 用 `positionMs / durationMs` 传入。
 - `AutoSkipHandler`：ExoPlayer 默认不会跳过播放失败的曲目，它记录本次会话里失败过的队列下标，挑下一个没试过的（会绕回队首）；每首都失败过一次后返回 `null`，调用方据此停止，避免死循环。
 
+## 歌单与收藏
+
+交互对标 iOS，数据都在服务器上，本地不缓存。
+
+- **收藏状态**只从 `domain/FavoriteManager` 取：先改界面再发请求，失败改回；同一首歌的请求排队发，连点不会乱序。它跟着登录状态自动加载和清空。界面改收藏走 `MusicActionsViewModel.setFavorite`（会顺带上报 LIKE 事件），不要直接调 `FavoriteRepository`。
+- **收藏 / 加入歌单的菜单**由 `ui/playlist/MusicActionsHost` 统一画在 `MainScaffold` 最外层（在播放页之后，才能盖在它上面）。新的歌曲列表给 `MusicRow` 传 `onLongClick`，里面调 `LocalMusicActions.current.showMenu(MusicTarget(...))`；页面自己的操作（移出歌单、删除下载）用 `ExtraAction` 带进去。
+- 歌单里的歌用 `MusicListScreen`，`MusicListKind` 区分歌手 / 分类 / 自建歌单 / 我喜欢。歌单有改动时 `PlaylistRepository.changes` 会发通知，打开着的页面在后台重新加载。
+- 「加入歌单」面板的 ViewModel 跟着主界面一直存在，每次打开先 `reset()`，免得露出上一个账号的歌单。
+- **路由里的名字编码两次**（`MainRoutes.musicList`）：Navigation 自己解一次，`MusicListViewModel` 再解一次。只编码一次的话，名字里有 `%` 会崩溃，`+` 会变成空格。
+
 ## 离线下载
 
 `download/DownloadWorker`（WorkManager）下载音频 / 封面 / 歌词到应用私有目录：**音频必须成功**（失败则整个任务失败），封面和歌词是尽力而为，失败不影响整体（和 iOS 的「音频 → 封面 → 歌词」链一致；歌词要单独请求 `GET /lyrics`，因为签名的 `lyricUrl` 在音频开始下载时还不知道）。元数据写 Room（`LunaDatabase`，表 `DownloadedMusicEntity`）；`DownloadStateHolder` 汇总每首歌的 `DownloadState` 供 UI 显示。已下载页的文件大小是直接读本地文件长度算出来的，不入库。
@@ -92,4 +102,5 @@ ViewModel 里**不要**持有 `Context` 或直接拼本地化字符串。错误/
 
 - 界面没有自动化 UI 测试。做过一次模拟器截图检查：用临时的 debug Activity 直接渲染各 `xxxContent`（喂假数据，深/浅色主题），检查完已删除。这类 harness 没有 `NavigationSuiteScaffold`，所以看不到底部导航栏和状态栏边距的真实效果——各页真实入口的 `XxxScreen` 已经自己加了 `statusBarsPadding()`。
 - 小组件没有在模拟器或真机上添加过：只用临时的 Robolectric 测试（已删除）渲染过各尺寸 / 深浅色 / 8 套主题 / 空状态（Android 14，部分在 Android 9），并走过「播放 → 暂停 → 切歌 → 换主题 → 登出」的更新流程；点击只验证到发出正确的 intent，App 内跳转没有实际点过。
+- 歌单功能没有在模拟器或真机上跑过：只用临时的 Robolectric 测试（已删除）渲染过各页面，并验证了长按、歌单名经过真实路由不变。Robolectric 里「对话框 + 输入框」永远等不到静止（最普通的写法也一样），所以新建 / 改名弹窗没有自动点过。
 - 还没有做的：微信登录、按自然语言描述推荐（后端有 `POST /recommendations/prompt`）。

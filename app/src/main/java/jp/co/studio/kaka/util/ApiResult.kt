@@ -1,5 +1,6 @@
 package jp.co.studio.kaka.util
 
+import jp.co.studio.kaka.R
 import jp.co.studio.kaka.data.remote.dto.ApiResponse
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
@@ -17,6 +18,16 @@ inline fun <T> ApiResult<T>.onSuccess(action: (T) -> Unit): ApiResult<T> {
     if (this is ApiResult.Success) action(data)
     return this
 }
+
+inline fun <T, R> ApiResult<T>.map(transform: (T) -> R): ApiResult<R> = when (this) {
+    is ApiResult.Success -> ApiResult.Success(transform(data))
+    is ApiResult.Error -> this
+    is ApiResult.NetworkError -> this
+}
+
+/** 失败结果对应的提示文案。 */
+fun ApiResult<*>.toUiText(): UiText =
+    if (this is ApiResult.Error) UiText.Dynamic(message) else UiText.Resource(R.string.error_network)
 
 /**
  * Minimal envelope used only to read `code`/`message` out of an HTTP error body.

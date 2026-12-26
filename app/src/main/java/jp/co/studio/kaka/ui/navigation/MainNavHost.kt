@@ -1,6 +1,7 @@
 package jp.co.studio.kaka.ui.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.stringResource
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
@@ -8,9 +9,12 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import jp.co.studio.kaka.R
 import jp.co.studio.kaka.ui.downloaded.DownloadedScreen
 import jp.co.studio.kaka.ui.home.HomeScreen
+import jp.co.studio.kaka.ui.musiclist.MusicListKind
 import jp.co.studio.kaka.ui.musiclist.MusicListScreen
+import jp.co.studio.kaka.ui.playlist.PlaylistsScreen
 import jp.co.studio.kaka.ui.profile.ProfileScreen
 import jp.co.studio.kaka.ui.recommend.RecommendScreen
 import jp.co.studio.kaka.ui.search.SearchScreen
@@ -31,6 +35,7 @@ fun MainNavHost(navController: NavHostController = rememberNavController()) {
                 onCategoryClick = { category ->
                     navController.navigate(MainRoutes.musicList("category", category.id, category.name))
                 },
+                onNavigateToPlaylists = { navController.navigate(MainRoutes.PLAYLISTS) },
                 onNavigateToDownloaded = {
                     navController.navigate(MainRoutes.DOWNLOADED) {
                         popUpTo(navController.graph.findStartDestination().id) { saveState = true }
@@ -54,6 +59,7 @@ fun MainNavHost(navController: NavHostController = rememberNavController()) {
         composable(MainRoutes.RECOMMEND) { RecommendScreen() }
         composable(MainRoutes.PROFILE) {
             ProfileScreen(
+                onNavigateToPlaylists = { navController.navigate(MainRoutes.PLAYLISTS) },
                 onNavigateToDownloaded = {
                     navController.navigate(MainRoutes.DOWNLOADED) {
                         popUpTo(navController.graph.findStartDestination().id) { saveState = true }
@@ -66,6 +72,18 @@ fun MainNavHost(navController: NavHostController = rememberNavController()) {
         }
         composable(MainRoutes.SETTINGS) {
             SettingsScreen(onBackClick = { navController.popBackStack() })
+        }
+        composable(MainRoutes.PLAYLISTS) {
+            val favoritesName = stringResource(R.string.playlist_favorites)
+            PlaylistsScreen(
+                onBackClick = { navController.popBackStack() },
+                onFavoritesClick = {
+                    navController.navigate(MainRoutes.musicList(MusicListKind.FAVORITES.idType, 0, favoritesName))
+                },
+                onPlaylistClick = { playlist ->
+                    navController.navigate(MainRoutes.musicList(MusicListKind.PLAYLIST.idType, playlist.id, playlist.name))
+                },
+            )
         }
         composable(
             route = MainRoutes.MUSIC_LIST,

@@ -23,9 +23,11 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.material3.Text
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -42,6 +44,9 @@ import jp.co.studio.kaka.ui.navigation.MainRoutes
 import jp.co.studio.kaka.ui.player.FullPlayerScreen
 import jp.co.studio.kaka.ui.player.MiniPlayerBar
 import jp.co.studio.kaka.ui.player.PlayerViewModel
+import jp.co.studio.kaka.ui.playlist.LocalMusicActions
+import jp.co.studio.kaka.ui.playlist.MusicActions
+import jp.co.studio.kaka.ui.playlist.MusicActionsHost
 
 enum class MainTab(@StringRes val labelRes: Int, val icon: ImageVector, val route: String) {
     HOME(R.string.nav_home, Icons.Filled.Home, MainRoutes.HOME),
@@ -66,6 +71,7 @@ fun MainScaffold(
     onOpenPlayerHandled: () -> Unit = {},
 ) {
     val navController = rememberNavController()
+    val musicActions = remember { MusicActions() }
     var showFullPlayer by rememberSaveable { mutableStateOf(false) }
     val playerState by playerViewModel.uiState.collectAsStateWithLifecycle()
     val currentBackStackEntry by navController.currentBackStackEntryAsState()
@@ -93,7 +99,9 @@ fun MainScaffold(
     ) {
         Column(modifier = Modifier.fillMaxSize()) {
             Box(modifier = Modifier.weight(1f)) {
-                MainNavHost(navController = navController)
+                CompositionLocalProvider(LocalMusicActions provides musicActions) {
+                    MainNavHost(navController = navController)
+                }
             }
             playerState.currentMusic?.let { music ->
                 MiniPlayerBar(
@@ -128,10 +136,12 @@ fun MainScaffold(
             sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         ) {
             Box(modifier = Modifier.fillMaxWidth().fillMaxHeight(0.92f)) {
-                FullPlayerScreen()
+                CompositionLocalProvider(LocalMusicActions provides musicActions) { FullPlayerScreen() }
             }
         }
     }
+
+    MusicActionsHost(musicActions)
 }
 
 @Composable

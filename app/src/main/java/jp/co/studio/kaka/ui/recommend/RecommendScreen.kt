@@ -38,7 +38,8 @@ import jp.co.studio.kaka.ui.components.MusicRow
 import jp.co.studio.kaka.ui.components.PageHeader
 import jp.co.studio.kaka.ui.components.SongRowSkeleton
 import jp.co.studio.kaka.ui.player.PlayerViewModel
-import jp.co.studio.kaka.util.UiText
+import jp.co.studio.kaka.ui.playlist.LocalMusicActions
+import jp.co.studio.kaka.ui.playlist.MusicTarget
 
 @Composable
 fun RecommendScreen(
@@ -48,15 +49,12 @@ fun RecommendScreen(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val playerState by playerViewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    val musicActions = LocalMusicActions.current
 
     // 一次性提示（如「暂时没有新的推荐」）
     LaunchedEffect(viewModel) {
         viewModel.events.collect { message ->
-            val text = when (message) {
-                is UiText.Dynamic -> message.value
-                is UiText.Resource -> context.getString(message.resId)
-            }
-            Toast.makeText(context, text, Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, message.resolve(context), Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -78,6 +76,7 @@ fun RecommendScreen(
                     val musics = uiState.recommendations.map { it.music }
                     playerViewModel.playQueue(musics, musics.indexOf(recommendation.music))
                 },
+                onRowLongClick = { musicActions.showMenu(MusicTarget(it.music.id, it.music.title, source = "recommendation")) },
                 onDownloadClick = { viewModel.downloadMusic(it.music) },
                 onDismiss = viewModel::dismiss,
             )
@@ -96,6 +95,7 @@ internal fun RecommendContent(
     onRefreshClick: () -> Unit,
     onPullRefresh: () -> Unit,
     onRowClick: (Recommendation) -> Unit,
+    onRowLongClick: (Recommendation) -> Unit,
     onDownloadClick: (Recommendation) -> Unit,
     onDismiss: (Recommendation) -> Unit,
 ) {
@@ -142,6 +142,7 @@ internal fun RecommendContent(
                         isCurrent = currentMusicId == recommendation.music.id,
                         isPlaying = isPlaying,
                         onClick = { onRowClick(recommendation) },
+                        onLongClick = { onRowLongClick(recommendation) },
                         onDownloadClick = { onDownloadClick(recommendation) },
                         onDismiss = { onDismiss(recommendation) },
                     )
@@ -159,6 +160,7 @@ private fun RecommendationRow(
     isCurrent: Boolean,
     isPlaying: Boolean,
     onClick: () -> Unit,
+    onLongClick: () -> Unit,
     onDownloadClick: () -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -174,6 +176,7 @@ private fun RecommendationRow(
             MusicRow(
                 music = recommendation.music,
                 onClick = onClick,
+                onLongClick = onLongClick,
                 downloadState = downloadState,
                 onDownloadClick = onDownloadClick,
                 reason = recommendation.reason,

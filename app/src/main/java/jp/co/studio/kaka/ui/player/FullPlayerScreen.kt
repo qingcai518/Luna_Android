@@ -16,7 +16,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.PlaylistAdd
 import androidx.compose.material.icons.automirrored.filled.QueueMusic
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Repeat
@@ -54,9 +57,17 @@ import jp.co.studio.kaka.domain.model.LyricLine
 import jp.co.studio.kaka.player.PlayerRepeatMode
 import jp.co.studio.kaka.player.PlayerUiState
 import jp.co.studio.kaka.ui.components.DownloadStateIcon
+import jp.co.studio.kaka.ui.playlist.LocalMusicActions
+import jp.co.studio.kaka.ui.playlist.MusicActionsViewModel
+import jp.co.studio.kaka.ui.playlist.MusicTarget
 
 @Composable
-fun FullPlayerScreen(viewModel: FullPlayerViewModel = hiltViewModel()) {
+fun FullPlayerScreen(
+    viewModel: FullPlayerViewModel = hiltViewModel(),
+    actionsViewModel: MusicActionsViewModel = hiltViewModel(),
+) {
+    val favorites by actionsViewModel.favorites.collectAsStateWithLifecycle()
+    val musicActions = LocalMusicActions.current
     val playerState by viewModel.playerState.collectAsStateWithLifecycle()
     val lyrics by viewModel.lyrics.collectAsStateWithLifecycle()
     val downloadState by viewModel.downloadState.collectAsStateWithLifecycle()
@@ -65,6 +76,13 @@ fun FullPlayerScreen(viewModel: FullPlayerViewModel = hiltViewModel()) {
         playerState = playerState,
         lyrics = lyrics,
         downloadState = downloadState,
+        isFavorite = playerState.currentMusic?.id in favorites.ids,
+        onFavoriteClick = {
+            playerState.currentMusic?.let { actionsViewModel.setFavorite(it.id, it.id !in favorites.ids, source = "player") }
+        },
+        onAddToPlaylistClick = {
+            playerState.currentMusic?.let { musicActions.showPicker(MusicTarget(it.id, it.title, source = "player")) }
+        },
         onDownload = viewModel::downloadCurrent,
         onSeek = viewModel::seekTo,
         onPlayPause = viewModel::playPause,
@@ -78,7 +96,7 @@ fun FullPlayerScreen(viewModel: FullPlayerViewModel = hiltViewModel()) {
 
 /**
  * 无状态的全屏播放页内容：所有数据和回调都从参数进来，方便预览和截图。
- * 自上而下：下载 +「正在播放」+ 队列入口 → 唱片（高度自适应）→ 标题/歌手 → 歌词（占剩余高度）→ 进度条 → 五键控制区。
+ * 自上而下：下载 +「正在播放」+ 队列入口 → 唱片（高度自适应）→ 喜欢 | 标题/歌手 | 加入歌单 → 歌词（占剩余高度）→ 进度条 → 五键控制区。
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -86,6 +104,9 @@ internal fun FullPlayerContent(
     playerState: PlayerUiState,
     lyrics: List<LyricLine>,
     downloadState: DownloadState,
+    isFavorite: Boolean,
+    onFavoriteClick: () -> Unit,
+    onAddToPlaylistClick: () -> Unit,
     onDownload: () -> Unit,
     onSeek: (Long) -> Unit,
     onPlayPause: () -> Unit,
@@ -128,21 +149,39 @@ internal fun FullPlayerContent(
                 AlbumArtDisc(coverUrl = music?.coverUrl, isPlaying = playerState.isPlaying, size = discSize)
             }
 
-            Text(
-                text = music?.title.orEmpty(),
-                style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.SemiBold),
-                textAlign = TextAlign.Center,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.padding(top = 16.dp),
-            )
-            music?.artist?.name?.let { artistName ->
-                Text(
-                    text = artistName,
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(top = 4.dp),
-                )
+            Row(modifier = Modifier.fillMaxWidth().padding(top = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+                IconButton(onClick = onFavoriteClick, enabled = music != null) {
+                    Icon(
+                        imageVector = if (isFavorite) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
+                        contentDescription = stringResource(if (isFavorite) R.string.playlist_unfavorite else R.string.playlist_favorite),
+                        tint = if (isFavorite) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                Column(modifier = Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(
+                        text = music?.title.orEmpty(),
+                        style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.SemiBold),
+                        textAlign = TextAlign.Center,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    music?.artist?.name?.let { artistName ->
+                        Text(
+                            text = artistName,
+                            style = MaterialTheme.typography.titleMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.padding(top = 4.dp),
+                        )
+                    }
+                }
+                IconButton(onClick = onAddToPlaylistClick, enabled = music != null) {
+                    Icon(
+                        Icons.AutoMirrored.Filled.PlaylistAdd,
+                        contentDescription = stringResource(R.string.playlist_add_to),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
 
             // 歌词：占剩余高度，直接铺在页面上，离当前行越远越淡

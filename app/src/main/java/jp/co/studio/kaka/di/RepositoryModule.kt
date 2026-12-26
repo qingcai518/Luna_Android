@@ -11,8 +11,10 @@ import jp.co.studio.kaka.data.repository.AuthRepositoryImpl
 import jp.co.studio.kaka.data.repository.CategoryRepositoryImpl
 import jp.co.studio.kaka.data.repository.DownloadRepositoryImpl
 import jp.co.studio.kaka.data.repository.EventRepositoryImpl
+import jp.co.studio.kaka.data.repository.FavoriteRepositoryImpl
 import jp.co.studio.kaka.data.repository.LyricsRepositoryImpl
 import jp.co.studio.kaka.data.repository.MusicRepositoryImpl
+import jp.co.studio.kaka.data.repository.PlaylistRepositoryImpl
 import jp.co.studio.kaka.data.repository.RecentPlayRepositoryImpl
 import jp.co.studio.kaka.data.repository.RecommendationRepositoryImpl
 import jp.co.studio.kaka.data.repository.SearchRepositoryImpl
@@ -22,8 +24,10 @@ import jp.co.studio.kaka.domain.repository.AuthRepository
 import jp.co.studio.kaka.domain.repository.CategoryRepository
 import jp.co.studio.kaka.domain.repository.DownloadRepository
 import jp.co.studio.kaka.domain.repository.EventRepository
+import jp.co.studio.kaka.domain.repository.FavoriteRepository
 import jp.co.studio.kaka.domain.repository.LyricsRepository
 import jp.co.studio.kaka.domain.repository.MusicRepository
+import jp.co.studio.kaka.domain.repository.PlaylistRepository
 import jp.co.studio.kaka.domain.repository.RecentPlayRepository
 import jp.co.studio.kaka.domain.repository.RecommendationRepository
 import jp.co.studio.kaka.domain.repository.SearchRepository
@@ -93,4 +97,12 @@ abstract class RepositoryModule {
     @Binds
     @Singleton
     abstract fun bindTrackCoverCache(impl: WidgetCoverStore): TrackCoverCache
+
+    @Binds
+    @Singleton
+    abstract fun bindPlaylistRepository(impl: PlaylistRepositoryImpl): PlaylistRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindFavoriteRepository(impl: FavoriteRepositoryImpl): FavoriteRepository
 }

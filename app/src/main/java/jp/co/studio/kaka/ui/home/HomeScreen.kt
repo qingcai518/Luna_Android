@@ -25,6 +25,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.automirrored.filled.QueueMusic
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.CloudDownload
 import androidx.compose.material.icons.filled.Pause
@@ -40,6 +41,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -67,6 +69,7 @@ import java.util.Calendar
 fun HomeScreen(
     onArtistClick: (Artist) -> Unit,
     onCategoryClick: (Category) -> Unit,
+    onNavigateToPlaylists: () -> Unit,
     onNavigateToDownloaded: () -> Unit,
     viewModel: HomeViewModel = hiltViewModel(),
     playerViewModel: PlayerViewModel = hiltViewModel(),
@@ -91,6 +94,7 @@ fun HomeScreen(
                         playerViewModel.playQueue(uiState.heroItems.map { it.music }, 0)
                     }
                 },
+                onPlaylistsClick = onNavigateToPlaylists,
                 onDownloadsClick = onNavigateToDownloaded,
                 onArtistClick = onArtistClick,
                 onCategoryClick = onCategoryClick,
@@ -106,6 +110,7 @@ internal fun HomeContent(
     currentMusicId: Long?,
     isPlaying: Boolean,
     onHeroPlayClick: () -> Unit,
+    onPlaylistsClick: () -> Unit,
     onDownloadsClick: () -> Unit,
     onArtistClick: (Artist) -> Unit,
     onCategoryClick: (Category) -> Unit,
@@ -132,8 +137,24 @@ internal fun HomeContent(
             }
         }
 
-        if (state.downloadedCount > 0) {
-            item { DownloadsTile(count = state.downloadedCount, onClick = onDownloadsClick) }
+        item {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                ShortcutTile(
+                    icon = Icons.AutoMirrored.Filled.QueueMusic,
+                    title = stringResource(R.string.playlist_title),
+                    subtitle = stringResource(R.string.home_playlists_subtitle),
+                    onClick = onPlaylistsClick,
+                )
+                // 没有下载时整块不显示
+                if (state.downloadedCount > 0) {
+                    ShortcutTile(
+                        icon = Icons.Filled.CloudDownload,
+                        title = stringResource(R.string.home_downloads_title),
+                        subtitle = stringResource(R.string.home_downloads_subtitle, state.downloadedCount),
+                        onClick = onDownloadsClick,
+                    )
+                }
+            }
         }
 
         if (state.isLoading || state.artists.isNotEmpty()) {
@@ -343,9 +364,9 @@ private fun HeroCard(recommendation: Recommendation, isPlaying: Boolean, onPlayC
     }
 }
 
-/** 「我的下载」快捷入口：数据全在本地，没有下载时整块不显示。 */
+/** 首页的快捷入口：我的歌单、我的下载。 */
 @Composable
-private fun DownloadsTile(count: Int, onClick: () -> Unit) {
+private fun ShortcutTile(icon: ImageVector, title: String, subtitle: String, onClick: () -> Unit) {
     val shape = RoundedCornerShape(16.dp)
     Row(
         modifier = Modifier
@@ -366,15 +387,15 @@ private fun DownloadsTile(count: Int, onClick: () -> Unit) {
                 .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.16f)),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(Icons.Filled.CloudDownload, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
+            Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
         }
         Column(modifier = Modifier.weight(1f).padding(horizontal = 12.dp)) {
             Text(
-                text = stringResource(R.string.home_downloads_title),
+                text = title,
                 style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
             )
             Text(
-                text = stringResource(R.string.home_downloads_subtitle, count),
+                text = subtitle,
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

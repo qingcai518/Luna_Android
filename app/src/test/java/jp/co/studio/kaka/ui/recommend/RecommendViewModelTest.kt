@@ -97,6 +97,7 @@ class RecommendViewModelTest {
     }
 
     private class FakeEventRepository : EventRepository {
+        override suspend fun trackLike(musicId: Long, source: String) {}
         val trackedSkips = mutableListOf<Pair<Long, String>>()
         val trackedDownloads = mutableListOf<Pair<Long, String>>()
 

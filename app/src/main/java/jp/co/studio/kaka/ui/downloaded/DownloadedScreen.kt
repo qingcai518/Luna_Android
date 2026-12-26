@@ -15,8 +15,6 @@ import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Shuffle
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -45,6 +43,9 @@ import jp.co.studio.kaka.ui.components.MusicRow
 import jp.co.studio.kaka.ui.components.PageHeader
 import jp.co.studio.kaka.ui.components.SongRowSkeleton
 import jp.co.studio.kaka.ui.player.PlayerViewModel
+import jp.co.studio.kaka.ui.playlist.ExtraAction
+import jp.co.studio.kaka.ui.playlist.LocalMusicActions
+import jp.co.studio.kaka.ui.playlist.MusicTarget
 import java.io.File
 
 @Composable
@@ -54,6 +55,8 @@ fun DownloadedScreen(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val playerState by playerViewModel.uiState.collectAsStateWithLifecycle()
+    val musicActions = LocalMusicActions.current
+    val deleteText = stringResource(R.string.downloaded_delete_title)
     var pendingDelete by rememberSaveable { mutableStateOf<Long?>(null) }
 
     Box(modifier = Modifier.fillMaxSize().statusBarsPadding()) {
@@ -65,7 +68,10 @@ fun DownloadedScreen(
             // 随机播放只打乱这一次的播放队列，不去改全局的随机开关
             onShuffle = { viewModel.play(uiState.musics.shuffled(), 0) },
             onRowClick = { music -> viewModel.play(uiState.musics, uiState.musics.indexOf(music)) },
-            onDeleteRequest = { pendingDelete = it.id },
+            onMoreClick = { music ->
+                val delete = ExtraAction(deleteText, Icons.Filled.Delete) { pendingDelete = music.id }
+                musicActions.showMenu(MusicTarget(music.id, music.title, source = "downloaded", extra = delete))
+            },
         )
     }
 
@@ -97,7 +103,7 @@ internal fun DownloadedContent(
     onPlayAll: () -> Unit,
     onShuffle: () -> Unit,
     onRowClick: (DownloadedMusic) -> Unit,
-    onDeleteRequest: (DownloadedMusic) -> Unit,
+    onMoreClick: (DownloadedMusic) -> Unit,
 ) {
     val context = LocalContext.current
     // 每首歌的文件大小；头部的总大小也用它
@@ -130,8 +136,17 @@ internal fun DownloadedContent(
                         detail = detailText(context, music, sizes[music.id]),
                         isCurrent = currentMusicId == music.id,
                         isPlaying = isPlaying,
-                        // 删除收进右侧的「⋯」菜单，不再靠长按（不可发现），也不摆一个醒目的删除图标
-                        trailing = { RowMenu(onDelete = { onDeleteRequest(music) }) },
+                        onLongClick = { onMoreClick(music) },
+                        // 收藏、加入歌单、删除都收进「⋮」菜单：只靠长按不容易发现，也不摆一个醒目的删除图标
+                        trailing = {
+                            IconButton(onClick = { onMoreClick(music) }) {
+                                Icon(
+                                    Icons.Filled.MoreVert,
+                                    contentDescription = stringResource(R.string.common_more),
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                        },
                     )
                     HorizontalDivider(
                         modifier = Modifier.padding(start = 84.dp).align(Alignment.BottomStart),
@@ -139,30 +154,6 @@ internal fun DownloadedContent(
                     )
                 }
             }
-        }
-    }
-}
-
-@Composable
-private fun RowMenu(onDelete: () -> Unit) {
-    var expanded by remember { mutableStateOf(false) }
-    Box {
-        IconButton(onClick = { expanded = true }) {
-            Icon(
-                Icons.Filled.MoreVert,
-                contentDescription = stringResource(R.string.common_more),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-            DropdownMenuItem(
-                text = { Text(stringResource(R.string.common_delete), color = MaterialTheme.colorScheme.error) },
-                leadingIcon = { Icon(Icons.Filled.Delete, contentDescription = null, tint = MaterialTheme.colorScheme.error) },
-                onClick = {
-                    expanded = false
-                    onDelete()
-                },
-            )
         }
     }
 }

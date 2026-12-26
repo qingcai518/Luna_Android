@@ -79,6 +79,7 @@ class SearchViewModelTest {
     }
 
     private class FakeEventRepository : EventRepository {
+        override suspend fun trackLike(musicId: Long, source: String) {}
         val trackedSearchKeywords = mutableListOf<String>()
         val trackedDownloads = mutableListOf<Pair<Long, String>>()
 

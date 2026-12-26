@@ -1,7 +1,7 @@
 package jp.co.studio.kaka.ui.components
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -23,11 +23,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
+import jp.co.studio.kaka.R
 import jp.co.studio.kaka.domain.model.DownloadState
 import jp.co.studio.kaka.domain.model.Music
 
@@ -64,6 +66,7 @@ fun SongCover(
 /**
  * 歌曲行，歌单 / 搜索 / 推荐共用。只传 [music] 和 [onClick] 时是最简形式；
  * [reason]（AI 推荐理由）、[detail]（时长·大小等）、[isCurrent]（当前歌曲）、[isPlaying]（是否正在出声，只对当前歌曲有意义）、[trailing]（行尾自定义内容）都是可选的。
+ * [onLongClick] 打开收藏 / 加入歌单菜单（见 `ui/playlist/MusicActions`）。
  * 行尾的下载图标只在传了 [onDownloadClick] 时显示；传了 [trailing] 则以 [trailing] 为准。
  */
 @Composable
@@ -71,6 +74,7 @@ fun MusicRow(
     music: Music,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    onLongClick: (() -> Unit)? = null,
     downloadState: DownloadState = DownloadState.NotDownloaded,
     onDownloadClick: (() -> Unit)? = null,
     reason: String? = null,
@@ -83,7 +87,7 @@ fun MusicRow(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick)
+            .combinedClickable(onClick = onClick, onLongClick = onLongClick, onLongClickLabel = stringResource(R.string.common_more))
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

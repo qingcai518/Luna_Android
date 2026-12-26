@@ -20,6 +20,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.filled.Logout
+import androidx.compose.material.icons.automirrored.filled.QueueMusic
 import androidx.compose.material.icons.filled.CloudDownload
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.AlertDialog
@@ -50,6 +51,7 @@ import jp.co.studio.kaka.ui.components.AvatarCircle
 
 @Composable
 fun ProfileScreen(
+    onNavigateToPlaylists: () -> Unit,
     onNavigateToDownloaded: () -> Unit,
     onNavigateToSettings: () -> Unit,
     viewModel: ProfileViewModel = hiltViewModel(),
@@ -57,6 +59,7 @@ fun ProfileScreen(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     ProfileContent(
         state = uiState,
+        onNavigateToPlaylists = onNavigateToPlaylists,
         onNavigateToDownloaded = onNavigateToDownloaded,
         onNavigateToSettings = onNavigateToSettings,
         onLogout = viewModel::logout,
@@ -67,6 +70,7 @@ fun ProfileScreen(
 @Composable
 internal fun ProfileContent(
     state: ProfileUiState,
+    onNavigateToPlaylists: () -> Unit,
     onNavigateToDownloaded: () -> Unit,
     onNavigateToSettings: () -> Unit,
     onLogout: () -> Unit,
@@ -107,7 +111,7 @@ internal fun ProfileContent(
                 }
             }
 
-            // 已下载歌曲 / 设置：一张圆角分组卡片，行间是细分割线
+            // 我的歌单 / 已下载歌曲 / 设置：一张圆角分组卡片，行间是细分割线
             val shape = RoundedCornerShape(16.dp)
             Column(
                 modifier = Modifier
@@ -117,6 +121,13 @@ internal fun ProfileContent(
                     .background(MaterialTheme.colorScheme.surfaceVariant)
                     .border(1.dp, MaterialTheme.colorScheme.outline, shape),
             ) {
+                ProfileRow(
+                    icon = Icons.AutoMirrored.Filled.QueueMusic,
+                    title = stringResource(R.string.playlist_title),
+                    value = null,
+                    onClick = onNavigateToPlaylists,
+                )
+                HorizontalDivider(modifier = Modifier.padding(start = 68.dp), color = MaterialTheme.colorScheme.outline)
                 ProfileRow(
                     icon = Icons.Filled.CloudDownload,
                     title = stringResource(R.string.profile_downloaded_songs),

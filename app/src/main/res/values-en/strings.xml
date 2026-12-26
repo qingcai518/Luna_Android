@@ -116,4 +116,23 @@
     <string name="widget_sample_title_3">Distant Sea</string>
     <string name="widget_sample_title_4">After the Rain</string>
     <string name="widget_sample_artist">Artist</string>
+
+    <string name="common_done">Done</string>
+    <string name="playlist_title">My Playlists</string>
+    <string name="playlist_tag">Playlist</string>
+    <string name="playlist_favorites">Liked Songs</string>
+    <string name="playlist_create">New Playlist</string>
+    <string name="playlist_rename">Rename</string>
+    <string name="playlist_delete">Delete Playlist</string>
+    <string name="playlist_delete_message">Delete “%1$s”? The songs in it won’t be deleted.</string>
+    <string name="playlist_name_placeholder">Playlist name</string>
+    <string name="playlist_favorite">Add to Liked Songs</string>
+    <string name="playlist_unfavorite">Remove from Liked Songs</string>
+    <string name="playlist_add_to">Add to Playlist</string>
+    <string name="playlist_remove_music">Remove from Playlist</string>
+    <string name="playlist_added">Added to “%1$s”</string>
+    <string name="playlist_already_added">Already in “%1$s”</string>
+    <string name="playlist_empty_message">Touch and hold a song, or use the player, to add songs here.</string>
+    <string name="playlist_song_count">%1$d songs</string>
+    <string name="home_playlists_subtitle">Liked songs and your playlists</string>
 </resources>

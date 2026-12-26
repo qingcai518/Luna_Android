@@ -104,6 +104,7 @@ class FullPlayerViewModelTest {
     }
 
     private class FakeEventRepository : EventRepository {
+        override suspend fun trackLike(musicId: Long, source: String) {}
         val trackedDownloads = mutableListOf<Pair<Long, String>>()
 
         override suspend fun trackSkip(musicId: Long, source: String) {}
