@@ -60,7 +60,7 @@ class LoginViewModelTest {
         val repository = FakeAuthRepository(ApiResult.Success(User(1L, "qingcai518", "a@b.com", null)))
         val viewModel = LoginViewModel(repository)
         viewModel.onUsernameChange("qingcai518")
-        viewModel.onPasswordChange("wy03237462")
+        viewModel.onPasswordChange("test-password")
 
         viewModel.login()
         advanceUntilIdle()
@@ -91,7 +91,7 @@ class LoginViewModelTest {
         val repository = FakeAuthRepository(ApiResult.NetworkError(IOException("timeout")))
         val viewModel = LoginViewModel(repository)
         viewModel.onUsernameChange("qingcai518")
-        viewModel.onPasswordChange("wy03237462")
+        viewModel.onPasswordChange("test-password")
 
         viewModel.login()
         advanceUntilIdle()

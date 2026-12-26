@@ -1,5 +1,6 @@
 package jp.co.studio.kaka.ui.auth
 
+import jp.co.studio.kaka.R
 import jp.co.studio.kaka.domain.model.User
 import jp.co.studio.kaka.domain.repository.AuthRepository
 import jp.co.studio.kaka.util.ApiResult
@@ -57,8 +58,8 @@ class RegisterViewModelTest {
     private fun fillValidForm(viewModel: RegisterViewModel) {
         viewModel.onUsernameChange("qingcai518")
         viewModel.onEmailChange("qingcai518@gmail.com")
-        viewModel.onPasswordChange("wy03237462")
-        viewModel.onConfirmPasswordChange("wy03237462")
+        viewModel.onPasswordChange("test-password")
+        viewModel.onConfirmPasswordChange("test-password")
     }
 
     @Test
@@ -74,7 +75,7 @@ class RegisterViewModelTest {
         assertTrue(state.registerSucceeded)
         assertFalse(state.isLoading)
         assertEquals(1, repository.registerCallCount)
-        assertEquals(Triple("qingcai518", "wy03237462", "qingcai518@gmail.com"), repository.lastRegisterArgs)
+        assertEquals(Triple("qingcai518", "test-password", "qingcai518@gmail.com"), repository.lastRegisterArgs)
     }
 
     @Test
@@ -92,33 +93,35 @@ class RegisterViewModelTest {
     }
 
     @Test
-    fun `register is a no-op when the email is missing an at-sign`() = runTest(dispatcher) {
+    fun `register is rejected with a reason when the email is invalid`() = runTest(dispatcher) {
         val repository = FakeAuthRepository()
         val viewModel = RegisterViewModel(repository)
         viewModel.onUsernameChange("qingcai518")
         viewModel.onEmailChange("not-an-email")
-        viewModel.onPasswordChange("wy03237462")
-        viewModel.onConfirmPasswordChange("wy03237462")
+        viewModel.onPasswordChange("test-password")
+        viewModel.onConfirmPasswordChange("test-password")
 
         viewModel.register()
         advanceUntilIdle()
 
         assertEquals(0, repository.registerCallCount)
+        assertEquals(UiText.Resource(R.string.register_error_email), viewModel.uiState.value.errorMessage)
     }
 
     @Test
-    fun `register is a no-op when password and confirmPassword differ`() = runTest(dispatcher) {
+    fun `register is rejected with a reason when password and confirmPassword differ`() = runTest(dispatcher) {
         val repository = FakeAuthRepository()
         val viewModel = RegisterViewModel(repository)
         viewModel.onUsernameChange("qingcai518")
         viewModel.onEmailChange("qingcai518@gmail.com")
-        viewModel.onPasswordChange("wy03237462")
+        viewModel.onPasswordChange("test-password")
         viewModel.onConfirmPasswordChange("different-password")
 
         viewModel.register()
         advanceUntilIdle()
 
         assertEquals(0, repository.registerCallCount)
+        assertEquals(UiText.Resource(R.string.register_error_mismatch), viewModel.uiState.value.errorMessage)
     }
 
     @Test

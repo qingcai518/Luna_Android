@@ -23,6 +23,10 @@
     <string name="login_go_register">アカウントをお持ちでないですか？登録する</string>
 
     <string name="register_title">アカウント登録</string>
+    <string name="register_tagline">プレイリストもお気に入りも、どの端末でも</string>
+    <string name="register_error_email">正しいメールアドレスを入力してください</string>
+    <string name="register_error_mismatch">パスワードが一致しません</string>
+    <string name="register_success">登録が完了しました。ログインしてください。</string>
     <string name="register_email">メールアドレス</string>
     <string name="register_confirm_password">パスワード（確認）</string>
     <string name="register_button">登録</string>
